@@ -10,6 +10,7 @@
 #include <QApplication>
 #include <QMainWindow>
 #include <QWidget>
+#include <QDir>
 #include <QLabel>
 #include <QPushButton>
 #include <QVBoxLayout>
@@ -120,6 +121,9 @@ int main(int argc, char* argv[])
     QApplication::setApplicationName("学生成绩管理系统-学生端");
 
     std::string dataDir = resolveDataDir(argc, argv);
+
+    // 首次运行时数据目录可能不存在，先创建出来，再由 DataStore 生成示例数据
+    QDir(QString::fromStdString(dataDir)).mkpath(".");
 
     try {
         ssm::DataStore store(dataDir);

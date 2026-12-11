@@ -43,10 +43,3 @@ add_executable(StudentScoreManager
 )
 target_include_directories(StudentScoreManager PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
 target_link_libraries(StudentScoreManager PRIVATE Qt6::Widgets)
-
-# 构建完成后把 data 目录复制到可执行文件旁，双击即可运行
-add_custom_command(TARGET StudentScoreManager POST_BUILD
-    COMMAND ${CMAKE_COMMAND} -E copy_directory
-            ${CMAKE_CURRENT_SOURCE_DIR}/data
-            $<TARGET_FILE_DIR:StudentScoreManager>/data
-)
