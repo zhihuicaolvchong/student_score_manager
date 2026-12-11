@@ -64,7 +64,7 @@ public:
         headerLayout->addWidget(logoutButton);
         headerLayout->setContentsMargins(10, 6, 10, 6);
 
-        _page = new StudentPage(store, scoreManager, accountManager, me, nullptr, this);
+        _page = new StudentPage(store, scoreManager, accountManager, me, this);
 
         QWidget* central = new QWidget(this);
         QVBoxLayout* layout = new QVBoxLayout(central);
@@ -73,20 +73,23 @@ public:
         layout->addWidget(_page, 1);
         setCentralWidget(central);
 
-        connect(passwordButton, &QPushButton::clicked, this, [this]() { changePassword(); });
-        connect(logoutButton, &QPushButton::clicked, this, [this]() {
-            if (QMessageBox::question(this, "退出登录", "确定要退出当前账号吗？")
-                == QMessageBox::Yes) {
-                _logoutRequested = true;
-                _store.log().add(_me->id(), _me->roleName(), "退出登录", "用户主动退出");
-                close();
-            }
-        });
+        connect(passwordButton, &QPushButton::clicked, this, &StudentWindow::changePassword);
+        connect(logoutButton, &QPushButton::clicked, this, &StudentWindow::onLogout);
     }
 
     bool logoutRequested() const { return _logoutRequested; }
 
 private:
+    void onLogout()
+    {
+        if (QMessageBox::question(this, "退出登录", "确定要退出当前账号吗？")
+            == QMessageBox::Yes) {
+            _logoutRequested = true;
+            _store.log().add(_me->id(), _me->roleName(), "退出登录", "用户主动退出");
+            close();
+        }
+    }
+
     void changePassword()
     {
         PasswordDialog dialog(this);

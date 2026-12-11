@@ -139,7 +139,7 @@ void AccountManager::addAccount(const std::string& id, const std::string& passwo
 
 void AccountManager::removeAccount(const std::string& id)
 {
-    for (auto it = _accounts.begin(); it != _accounts.end(); ++it) {
+    for (std::vector<Account>::iterator it = _accounts.begin(); it != _accounts.end(); ++it) {
         if (it->id == id) {
             std::string role = it->role;
             _accounts.erase(it);

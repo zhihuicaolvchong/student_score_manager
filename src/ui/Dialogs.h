@@ -1,7 +1,7 @@
 // ============================================================
 // Dialogs.h —— 学生端通用对话框（仅界面层使用，头文件内联实现）
 //   PasswordDialog : 修改登录密码
-// 说明：不使用 Q_OBJECT 宏，按钮事件全部用 lambda 连接
+// 说明：不使用 Q_OBJECT 宏，按钮事件用成员函数指针连接
 // ============================================================
 #ifndef DIALOGS_H
 #define DIALOGS_H
@@ -49,20 +49,24 @@ public:
         layout->addLayout(form);
         layout->addLayout(buttons);
 
-        connect(okButton, &QPushButton::clicked, this, [this]() {
-            if (_newEdit->text() != _confirmEdit->text()) {
-                QMessageBox::warning(this, "提示", "两次输入的新密码不一致");
-                return;
-            }
-            accept();
-        });
-        connect(cancelButton, &QPushButton::clicked, this, [this]() { reject(); });
+        connect(okButton, &QPushButton::clicked, this, &PasswordDialog::onOk);
+        connect(cancelButton, &QPushButton::clicked, this, &QDialog::reject);
     }
 
     QString oldPassword() const { return _oldEdit->text(); }
     QString newPassword() const { return _newEdit->text(); }
 
 private:
+    // 确定按钮：两次输入的新密码一致才放行
+    void onOk()
+    {
+        if (_newEdit->text() != _confirmEdit->text()) {
+            QMessageBox::warning(this, "提示", "两次输入的新密码不一致");
+            return;
+        }
+        accept();
+    }
+
     QLineEdit* _oldEdit = nullptr;
     QLineEdit* _newEdit = nullptr;
     QLineEdit* _confirmEdit = nullptr;

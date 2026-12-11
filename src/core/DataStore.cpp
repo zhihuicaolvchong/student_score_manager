@@ -12,11 +12,17 @@
 #include "core/Exception.h"
 
 #include <fstream>
-#include <filesystem>
 #include <algorithm>
 #include <iostream>
 
 namespace ssm {
+
+// 判断文本数据文件是否存在：尝试以读方式打开即可（第5章 文件流）
+static bool fileExists(const std::string& path)
+{
+    std::ifstream fin(path.c_str());
+    return fin.is_open();
+}
 
 DataStore::DataStore(const std::string& dir)
     : _dir(dir)
@@ -38,10 +44,7 @@ void DataStore::loadAll()
 {
     resetContainers();
 
-    // 数据目录不存在时先创建（C++17 std::filesystem）
-    std::error_code ec;
-    std::filesystem::create_directories(_dir, ec);
-
+    // 数据目录由仓库 data/ 目录提供；首次运行由下面的示例数据初始化文件
     ensureSampleData();   // 首次运行写出一份示例数据，保证程序打开就能登录
 
     loadCourses();
@@ -204,9 +207,6 @@ void DataStore::saveScores()
 
 void DataStore::saveAll()
 {
-    std::error_code ec;
-    std::filesystem::create_directories(_dir, ec);
-
     saveStudents();
     saveScores();
 
@@ -329,11 +329,6 @@ std::string DataStore::courseOfIndex(int index) const
 
 bool DataStore::backupTo(const std::string& backupDir)
 {
-    std::error_code ec;
-    std::filesystem::create_directories(backupDir, ec);
-    if (ec) {
-        return false;
-    }
     // 逐个复制数据文件；日志文件也在备份范围内，方便归档审计
     const char* files[] = {"courses.txt", "students.txt", "teachers.txt",
                            "admins.txt", "scores.txt", "logs.txt", "login.txt"};
@@ -352,8 +347,8 @@ bool DataStore::backupTo(const std::string& backupDir)
 
 bool DataStore::restoreFrom(const std::string& backupDir)
 {
-    std::error_code ec;
-    if (!std::filesystem::exists(backupDir, ec)) {
+    // 用学生数据文件是否能打开，判断备份目录是否有效（第5章 文件流探测）
+    if (!fileExists(backupDir + "/students.txt")) {
         return false;
     }
     const char* files[] = {"courses.txt", "students.txt", "teachers.txt",
@@ -376,9 +371,9 @@ bool DataStore::restoreFrom(const std::string& backupDir)
 // ------------------------------------------------------------
 void DataStore::ensureSampleData()
 {
-    std::error_code ec;
-    if (std::filesystem::exists(_dir + "/students.txt", ec)) {
-        return;   // 已有数据，不做任何事
+    // 已有学生数据文件则直接返回，不重复生成
+    if (fileExists(_dir + "/students.txt")) {
+        return;
     }
 
     struct SampleStudent { const char* id; const char* name; const char* gender;

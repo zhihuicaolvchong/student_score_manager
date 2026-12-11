@@ -61,10 +61,10 @@ LoginDialog::LoginDialog(ssm::AccountManager* accountManager, QWidget* parent)
     mainLayout->addWidget(_messageLabel);
     mainLayout->addLayout(buttonLayout);
 
-    // 用 lambda 连接，避免声明槽函数
-    connect(loginButton, &QPushButton::clicked, this, [this]() { attemptLogin(); });
-    connect(quitButton, &QPushButton::clicked, this, [this]() { reject(); });
-    connect(_pwdEdit, &QLineEdit::returnPressed, this, [this]() { attemptLogin(); });
+    // 信号槽用成员函数指针连接（第3章 类的成员函数）
+    connect(loginButton, &QPushButton::clicked, this, &LoginDialog::attemptLogin);
+    connect(quitButton, &QPushButton::clicked, this, &QDialog::reject);
+    connect(_pwdEdit, &QLineEdit::returnPressed, this, &LoginDialog::attemptLogin);
 
     _idEdit->setFocus();
 }

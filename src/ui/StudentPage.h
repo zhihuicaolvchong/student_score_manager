@@ -6,7 +6,6 @@
 #define STUDENTPAGE_H
 
 #include <QWidget>
-#include <functional>
 #include <string>
 
 class QLabel;
@@ -25,7 +24,6 @@ class StudentPage : public QWidget
 public:
     StudentPage(ssm::DataStore& store, ssm::ScoreManager& scoreManager,
                 ssm::AccountManager& accountManager, ssm::Student* me,
-                std::function<void()> onDataChanged = nullptr,
                 QWidget* parent = nullptr);
 
     void refresh();      // 重新从数据层取数并刷新界面
@@ -39,7 +37,6 @@ private:
     ssm::ScoreManager& _scoreManager;
     ssm::AccountManager& _accountManager;
     ssm::Student* _me = nullptr;
-    std::function<void()> _onDataChanged;
 
     QLabel* _infoLabel = nullptr;      // 个人基础信息
     QLabel* _summaryLabel = nullptr;   // 总分/平均分/绩点

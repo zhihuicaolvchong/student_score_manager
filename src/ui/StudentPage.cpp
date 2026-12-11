@@ -24,13 +24,12 @@
 
 StudentPage::StudentPage(ssm::DataStore& store, ssm::ScoreManager& scoreManager,
                          ssm::AccountManager& accountManager, ssm::Student* me,
-                         std::function<void()> onDataChanged, QWidget* parent)
+                         QWidget* parent)
     : QWidget(parent),
       _store(store),
       _scoreManager(scoreManager),
       _accountManager(accountManager),
-      _me(me),
-      _onDataChanged(onDataChanged)
+      _me(me)
 {
     buildUi();
     refresh();
@@ -81,9 +80,9 @@ void StudentPage::buildUi()
     mainLayout->addWidget(tableBox, 1);
     mainLayout->addLayout(buttonLayout);
 
-    connect(refreshButton, &QPushButton::clicked, this, [this]() { refresh(); });
-    connect(exportButton, &QPushButton::clicked, this, [this]() { exportReport(); });
-    connect(loginButton, &QPushButton::clicked, this, [this]() { showLoginHistory(); });
+    connect(refreshButton, &QPushButton::clicked, this, &StudentPage::refresh);
+    connect(exportButton, &QPushButton::clicked, this, &StudentPage::exportReport);
+    connect(loginButton, &QPushButton::clicked, this, &StudentPage::showLoginHistory);
 }
 
 void StudentPage::refresh()
@@ -124,7 +123,6 @@ void StudentPage::refresh()
                             .arg(classSize));
 
     // ---- 成绩明细 ----
-    std::vector<ssm::ScoreRecord> records = _scoreManager.recordsOf(_me->id());
     _table->setRowCount(static_cast<int>(_store.courses().size()));
 
     int row = 0;
@@ -156,7 +154,6 @@ void StudentPage::refresh()
         }
         ++row;
     }
-    (void)records;
 }
 
 void StudentPage::exportReport()
@@ -186,9 +183,6 @@ void StudentPage::exportReport()
         _store.log().add(_me->id(), _me->roleName(), "导出报表", "个人成绩报表 -> " + path.toStdString());
         QMessageBox::information(this, "导出成功",
                                  QString("已导出 %1 条成绩记录到：\n%2").arg(count).arg(path));
-        if (_onDataChanged) {
-            _onDataChanged();
-        }
     } catch (const std::exception& ex) {
         QMessageBox::critical(this, "导出异常", QString::fromUtf8(ex.what()));
     }

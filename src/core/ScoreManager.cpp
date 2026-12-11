@@ -12,6 +12,25 @@
 
 namespace ssm {
 
+// 排名条目的比较器（函数对象，第3章 类与对象 / 第8章 STL 排序）：
+// 先按数值排序；数值相同时按学号升序，保证每次刷新结果稳定
+class RankItemComparator
+{
+public:
+    explicit RankItemComparator(bool descending) : _descending(descending) {}
+
+    bool operator()(const RankItem& a, const RankItem& b) const
+    {
+        if (std::fabs(a.value - b.value) > 1e-6) {
+            return _descending ? (a.value > b.value) : (a.value < b.value);
+        }
+        return a.id < b.id;
+    }
+
+private:
+    bool _descending;
+};
+
 ScoreManager::ScoreManager(DataStore& store)
     : _store(store)
 {
@@ -94,21 +113,13 @@ const ScoreRecord* ScoreManager::findRecord(const std::string& studentId,
 std::vector<ScoreRecord> ScoreManager::recordsOf(const std::string& studentId) const
 {
     std::vector<ScoreRecord> result;
-    for (const ScoreRecord& record : _store.scores()) {
-        if (record.studentId() == studentId) {
-            result.push_back(record);
+    // 按课程表登记的顺序逐条取回成绩，界面显示整齐，无需额外排序
+    for (const Course& course : _store.courses()) {
+        const ScoreRecord* record = findRecord(studentId, course.name());
+        if (record != nullptr) {
+            result.push_back(*record);
         }
     }
-    // 按课程表中的顺序返回，界面显示更整齐
-    std::sort(result.begin(), result.end(), [this](const ScoreRecord& a, const ScoreRecord& b) {
-        int ia = 0, ib = 0, index = 0;
-        for (const Course& course : _store.courses()) {
-            if (course.name() == a.course()) ia = index;
-            if (course.name() == b.course()) ib = index;
-            ++index;
-        }
-        return ia < ib;
-    });
     return result;
 }
 
@@ -197,12 +208,7 @@ std::vector<RankItem> ScoreManager::classRanking(const std::string& className,
     }
 
     // 排序：分数相同时按学号升序，保证每次刷新结果稳定
-    std::sort(items.begin(), items.end(), [descending](const RankItem& a, const RankItem& b) {
-        if (std::fabs(a.value - b.value) > 1e-6) {
-            return descending ? (a.value > b.value) : (a.value < b.value);
-        }
-        return a.id < b.id;
-    });
+    std::sort(items.begin(), items.end(), RankItemComparator(descending));
 
     // 名次：同分同名次（并列），下一名次顺延
     int rank = 0;
@@ -579,7 +585,7 @@ int ScoreManager::exportStatistics(const std::string& className,
         std::string firstCourse = _store.courses().front().name();
         fout << "\n" << firstCourse << " 分数段分布：\n";
         std::map<std::string, int> segments = scoreSegments(className, firstCourse);
-        for (const auto& pair : segments) {
+        for (const std::pair<std::string, int>& pair : segments) {
             fout << pair.first << "：" << pair.second << " 人\n";
         }
     }
