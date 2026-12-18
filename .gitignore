@@ -1,0 +1,8 @@
+# 编译产物与 Qt Creator 工程配置，不纳入版本管理
+build/
+.qtcreator/
+*.user
+*.user.*
+
+# 运行时生成的成绩存档文件
+scores.txt
